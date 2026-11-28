@@ -159,7 +159,7 @@ export const SearchExploreHub: React.FC<SearchExploreHubProps> = ({
   const hasSearch = searchQuery.trim().length > 0;
 
   return (
-    <div className="pb-24 max-w-xl mx-auto w-full">
+    <div className="pb-6 max-w-xl mx-auto w-full">
       {/* Search Header Bar */}
       <div className="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md px-4 pt-3 pb-2.5 border-b border-slate-900 space-y-2.5">
         <div className="relative flex items-center">

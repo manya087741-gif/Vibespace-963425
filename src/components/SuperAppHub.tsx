@@ -255,7 +255,7 @@ export const SuperAppHub: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-950 text-white">
+    <div className="flex flex-col h-full min-h-0 bg-slate-950 text-white">
       {/* Header */}
       <div className="p-4 border-b border-slate-900 bg-slate-950/90 sticky top-0 z-10">
         <div className="flex items-center justify-between mb-3">
@@ -306,7 +306,7 @@ export const SuperAppHub: React.FC = () => {
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain p-4 pb-6 space-y-4">
         {section === 'ai_studio' && (
           <div className="space-y-4">
             <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-3">

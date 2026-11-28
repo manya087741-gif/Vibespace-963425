@@ -118,7 +118,7 @@ export const ReelsEngine: React.FC<ReelsEngineProps> = ({
   };
 
   return (
-    <div className="relative w-full h-[calc(100vh-120px)] max-h-[820px] max-w-md mx-auto rounded-3xl overflow-hidden bg-black select-none shadow-2xl flex flex-col justify-between">
+    <div className="relative w-full h-full min-h-[460px] max-h-[820px] max-w-md mx-auto rounded-3xl overflow-hidden bg-black select-none shadow-2xl flex flex-col justify-between">
       {/* Video Poster with Real-Time Shaders & Filters */}
       <div 
         className="absolute inset-0 overflow-hidden cursor-pointer"

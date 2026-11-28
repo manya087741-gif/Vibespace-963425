@@ -142,25 +142,7 @@ export const SmartFeed: React.FC<SmartFeedProps> = ({
   };
 
   return (
-    <div className="pb-24 max-w-xl mx-auto w-full">
-      {/* Mobile Feed Top Bar with App Icon & Brand */}
-      <div className="px-4 py-2.5 flex items-center justify-between bg-slate-950 border-b border-slate-900/60">
-        <div className="flex items-center gap-2.5">
-          <img
-            src="/app-icon.png"
-            alt="VibeSpace"
-            className="w-7 h-7 rounded-xl object-cover shadow-sm ring-1 ring-violet-500/40"
-          />
-          <span className="font-extrabold text-base tracking-tight text-white flex items-center gap-1.5">
-            VibeSpace
-          </span>
-        </div>
-        <div className="text-[11px] font-mono flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-800/40 text-emerald-400">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span className="text-[10px] font-semibold">120Hz Feed</span>
-        </div>
-      </div>
-
+    <div className="pb-6 max-w-xl mx-auto w-full">
       {/* Top Segmented Controls: For You / Following / Trending */}
       <div className="sticky top-0 z-20 bg-slate-950/90 backdrop-blur-md px-4 py-2 border-b border-slate-900 flex items-center justify-between">
         <div className="flex items-center gap-1 p-1 bg-slate-900/80 rounded-xl border border-slate-800 w-full justify-between sm:justify-start sm:w-auto">

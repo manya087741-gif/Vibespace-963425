@@ -637,10 +637,10 @@ export const MessengerHub: React.FC = () => {
   };
 
   return (
-    <div className={`pb-24 max-w-xl mx-auto w-full h-[calc(100vh-140px)] flex flex-col ${getFontFamilyClass()} bg-slate-950`}>
+    <div className={`max-w-xl mx-auto w-full h-full min-h-0 flex flex-col ${getFontFamilyClass()} bg-slate-950`}>
       {/* VIEW 1: MESSENGER INBOX (PERSONAL & GROUP CHATS + NOTES) */}
       {!activeThread ? (
-        <div className="flex-1 flex flex-col overflow-y-auto">
+        <div className="flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-y-contain pb-4">
           {/* Messenger Top Header */}
           <div className="px-4 py-3 bg-slate-950/90 sticky top-0 z-20 backdrop-blur-md border-b border-slate-900/80 space-y-2.5">
             <div className="flex items-center justify-between">
@@ -1297,7 +1297,7 @@ export const MessengerHub: React.FC = () => {
         </div>
       ) : (
         /* VIEW 2: ACTIVE CONVERSATION (PERSONAL DM OR GROUP CHAT) */
-        <div className={`flex-1 flex flex-col justify-between ${getWallpaperBackground()} relative`}>
+        <div className={`flex-1 min-h-0 overflow-hidden flex flex-col justify-between ${getWallpaperBackground()} relative`}>
           {/* Active Conversation Top Bar */}
           <div className="p-3 bg-slate-950/90 border-b border-slate-900 flex items-center justify-between shrink-0 backdrop-blur-md z-20">
             <div className="flex items-center gap-2.5">

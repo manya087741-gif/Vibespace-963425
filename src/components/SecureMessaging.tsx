@@ -148,7 +148,7 @@ export const SecureMessaging: React.FC = () => {
   };
 
   return (
-    <div className="pb-24 max-w-xl mx-auto w-full h-[calc(100vh-140px)] flex flex-col bg-slate-950">
+    <div className="max-w-xl mx-auto w-full h-full min-h-0 flex flex-col bg-slate-950">
       {/* Thread Header with E2EE Status */}
       <div className="p-3.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between shrink-0 backdrop-blur-md">
         <div className="flex items-center gap-2.5">

@@ -104,7 +104,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   const totalReelsCount = user.reelsCount || 18;
 
   return (
-    <div className="w-full bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans select-none pb-20">
+    <div className="w-full bg-slate-950 text-slate-100 min-h-full flex flex-col font-sans select-none pb-6">
       {/* 1. TOP PROFILE NAVIGATION BAR */}
       <div className="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md px-4 py-3 border-b border-slate-900/80 flex items-center justify-between">
         <div className="flex items-center gap-2.5">

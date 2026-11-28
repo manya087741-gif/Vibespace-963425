@@ -31,6 +31,8 @@ import {
   Gift,
   Briefcase,
   Wallet,
+  Menu,
+  ArrowLeft,
 } from 'lucide-react';
 import { SmartFeed } from './components/SmartFeed';
 import { ReelsEngine } from './components/ReelsEngine';
@@ -89,8 +91,12 @@ export default function App() {
   const [mainView, setMainView] = useState<'app' | 'studio'>('app');
   // App navigation tab: 'feed' | 'reels' | 'live' | 'search' | 'messages' | 'hub' | 'profile'
   const [activeTab, setActiveTab] = useState<'feed' | 'reels' | 'live' | 'search' | 'messages' | 'hub' | 'profile'>('feed');
-  // Device frame wrapper toggle
+  // Device frame wrapper toggle (desktop only)
   const [showPhoneFrame, setShowPhoneFrame] = useState(true);
+  // Mobile top header overflow menu
+  const [showMobileHeaderMenu, setShowMobileHeaderMenu] = useState(false);
+  // Independent feed/content scroll container ref
+  const contentScrollRef = React.useRef<HTMLDivElement>(null);
 
   // Security states & modal
   const [showSecurityDrawer, setShowSecurityDrawer] = useState(false);
@@ -150,6 +156,13 @@ export default function App() {
   const [showChannelDashboard, setShowChannelDashboard] = useState(false);
   const [showAdminPanel, setShowAdminPanel] = useState(false);
   const [showNotificationsDrawer, setShowNotificationsDrawer] = useState(false);
+
+  // Scroll inner content container back to top on tab/view changes
+  useEffect(() => {
+    if (contentScrollRef.current) {
+      contentScrollRef.current.scrollTop = 0;
+    }
+  }, [activeTab, viewingProfileUser, viewingChannel, mainView]);
 
   // Stories system states
   const [stories, setStories] = useState<Story[]>(MOCK_STORIES);
@@ -248,223 +261,366 @@ export default function App() {
   };
 
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-violet-500/30">
-      {/* Universal Top Header */}
-      <header className="sticky top-0 z-40 bg-slate-950/90 border-b border-slate-900 backdrop-blur-md px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-        {/* Zone 1: Brand Wordmark */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <img
-            src="/app-icon.png"
-            alt="VibeSpace Icon"
-            className="w-8 h-8 rounded-xl object-cover shadow-md shadow-violet-950/40 ring-1 ring-violet-500/40"
-          />
-          <span className="text-lg font-extrabold tracking-tight text-white">
-            VibeSpace
-          </span>
-          <span className="text-[10px] font-mono bg-violet-950/60 border border-violet-800/60 text-violet-300 px-2 py-0.5 rounded-full hidden sm:inline-block">
-            Next-Gen E2EE
-          </span>
-        </div>
-
-        {/* Zone 2: Navigation Links / View Switcher */}
-        <div className="flex items-center gap-1.5 p-1 bg-slate-900/90 rounded-xl border border-slate-800">
+    <Suspense fallback={<div className="h-[100dvh] w-full bg-slate-950" />}>
+    <div className="h-[100dvh] w-full max-w-[100vw] overflow-hidden bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-violet-500/30 relative">
+      {/* Universal Fixed Top Header (Instagram-style, safe-area aware, non-scrolling) */}
+      <header className="shrink-0 w-full z-40 bg-slate-950/95 border-b border-slate-900 backdrop-blur-md pt-safe">
+        <div className="h-14 px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+          {/* Zone 1: Brand Wordmark */}
           <button
+            type="button"
             onClick={() => {
               sound.playHeartPop();
               setMainView('app');
+              setViewingProfileUser(null);
+              setViewingChannel(null);
+              setActiveTab('feed');
+              setShowMobileHeaderMenu(false);
             }}
-            className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
-              mainView === 'app'
-                ? 'bg-violet-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
-            }`}
+            className="flex items-center gap-2 shrink-0 min-w-0 text-left focus:outline-none"
           >
-            <Smartphone className="w-3.5 h-3.5" />
-            <span>App Simulator</span>
+            <img
+              src="/app-icon.png"
+              alt="VibeSpace Icon"
+              className="w-8 h-8 rounded-xl object-cover shadow-md shadow-violet-950/40 ring-1 ring-violet-500/40 shrink-0"
+            />
+            <span className="text-base sm:text-lg font-extrabold tracking-tight text-white whitespace-nowrap">
+              VibeSpace
+            </span>
           </button>
 
-          <button
-            onClick={() => {
-              sound.playHeartPop();
-              setMainView('studio');
-            }}
-            className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${
-              mainView === 'studio'
-                ? 'bg-violet-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>Architecture & Native Code</span>
-          </button>
+          {/* Zone 2: Desktop View Switcher (App Simulator vs Architecture) */}
+          <div className="hidden md:flex items-center gap-1 p-1 bg-slate-900/90 rounded-xl border border-slate-800 shrink-0">
+            <button
+              onClick={() => {
+                sound.playHeartPop();
+                setMainView('app');
+              }}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                mainView === 'app'
+                  ? 'bg-violet-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>App Simulator</span>
+            </button>
+
+            <button
+              onClick={() => {
+                sound.playHeartPop();
+                setMainView('studio');
+              }}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                mainView === 'studio'
+                  ? 'bg-violet-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Architecture & Native Code</span>
+            </button>
+          </div>
+
+          {/* Zone 3: Aligned Primary Action Controls */}
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
+            {mainView === 'studio' && (
+              <button
+                onClick={() => {
+                  sound.playHeartPop();
+                  setMainView('app');
+                }}
+                className="md:hidden px-3 h-9 rounded-xl bg-violet-600 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to App</span>
+              </button>
+            )}
+
+            {mainView === 'app' && (
+              <>
+                {/* Search Shortcut */}
+                <button
+                  onClick={() => {
+                    sound.playHeartPop();
+                    setViewingProfileUser(null);
+                    setViewingChannel(null);
+                    setActiveTab('search');
+                    setShowMobileHeaderMenu(false);
+                  }}
+                  className={`w-9 h-9 rounded-xl border transition-colors flex items-center justify-center shrink-0 ${
+                    activeTab === 'search'
+                      ? 'bg-violet-600/30 border-violet-500 text-white'
+                      : 'bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border-slate-800'
+                  }`}
+                  title="Search & Explore"
+                  aria-label="Search & Explore"
+                >
+                  <Search className="w-4 h-4" />
+                </button>
+
+                {/* Live Broadcasts Shortcut */}
+                <button
+                  onClick={() => {
+                    sound.playHeartPop();
+                    setViewingProfileUser(null);
+                    setViewingChannel(null);
+                    setActiveTab('live');
+                    setShowMobileHeaderMenu(false);
+                  }}
+                  className={`w-9 h-9 rounded-xl border transition-colors relative flex items-center justify-center shrink-0 ${
+                    activeTab === 'live'
+                      ? 'bg-rose-600/30 border-rose-500 text-white'
+                      : 'bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-rose-400 border-slate-800'
+                  }`}
+                  title="Live Broadcasts"
+                  aria-label="Live Broadcasts"
+                >
+                  <Radio className="w-4 h-4 text-rose-400" />
+                  <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
+                </button>
+
+                {/* Notifications Bell */}
+                <button
+                  onClick={() => {
+                    sound.playHeartPop();
+                    setShowNotificationsDrawer(true);
+                    setShowMobileHeaderMenu(false);
+                  }}
+                  className="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition-colors relative flex items-center justify-center shrink-0"
+                  title="Notifications"
+                  aria-label="Notifications"
+                >
+                  <Bell className="w-4 h-4" />
+                  {notifications.some((n) => !n.isRead) && (
+                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                  )}
+                </button>
+
+                {/* Creator Earnings & Monetization Hub Shortcut */}
+                <button
+                  onClick={() => {
+                    sound.playSparkle();
+                    setShowMonetizationHub(true);
+                    setShowMobileHeaderMenu(false);
+                  }}
+                  className="h-9 px-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold flex items-center justify-center gap-1 shadow-md hover:brightness-110 active:scale-95 transition-all border border-emerald-400/30 shrink-0 whitespace-nowrap"
+                  title="Creator Monetization & Earning Hub (500 Followers)"
+                  aria-label="Creator Monetization Hub"
+                >
+                  <DollarSign className="w-4 h-4 text-emerald-100 shrink-0" />
+                  <span className="hidden sm:inline font-mono">₹{creatorWallet.availableBalanceINR.toLocaleString()}</span>
+                </button>
+
+                {/* Desktop-only direct controls (accessed via Menu drawer on compact mobile screens) */}
+                <button
+                  onClick={() => {
+                    sound.playHeartPop();
+                    setShowAdminPanel(true);
+                  }}
+                  className="hidden md:flex w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-rose-400 border border-slate-800 transition-colors items-center justify-center shrink-0"
+                  title="Admin Moderation Console"
+                >
+                  <ShieldAlert className="w-4 h-4 text-rose-400" />
+                </button>
+
+                <button
+                  onClick={() => {
+                    sound.playSparkle();
+                    setShowCreateActionSheet(true);
+                  }}
+                  className="hidden sm:flex h-9 px-3 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-xs font-bold items-center gap-1.5 shadow-md hover:brightness-110 active:scale-95 transition-all shrink-0 whitespace-nowrap"
+                  title="Create Post, Reel, Live, Story"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Create</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    sound.playHeartPop();
+                    setGlobalAuthMode('switch_accounts');
+                    setShowGlobalAuthModal(true);
+                  }}
+                  className="hidden md:flex h-9 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition-colors items-center gap-1.5 shrink-0"
+                  title="Switch or Manage Accounts"
+                >
+                  <img
+                    src={currentUser.avatar}
+                    alt={currentUser.username}
+                    className="w-5 h-5 rounded-full object-cover ring-1 ring-violet-500/50"
+                  />
+                  <span className="text-xs font-semibold hidden lg:inline whitespace-nowrap">@{currentUser.username}</span>
+                </button>
+
+                <button
+                  onClick={() => setShowPhoneFrame(!showPhoneFrame)}
+                  className="hidden md:flex h-9 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium items-center gap-1.5 transition-colors shrink-0 whitespace-nowrap"
+                  title="Toggle Phone Shell vs Full Width"
+                >
+                  <Smartphone className="w-3.5 h-3.5 text-violet-400" />
+                  <span>{showPhoneFrame ? 'Full Width' : 'Phone Shell'}</span>
+                </button>
+              </>
+            )}
+
+            {/* Desktop Security & Sound */}
+            <button
+              onClick={() => {
+                sound.playHeartPop();
+                setShowSecurityDrawer(true);
+              }}
+              className="hidden md:flex w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-emerald-400 border border-slate-800 transition-colors relative items-center justify-center shrink-0"
+              title="Security & Content DRM Policies"
+            >
+              <Shield className="w-4 h-4 text-emerald-400" />
+              {flagSecureEnabled && (
+                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              )}
+            </button>
+
+            <button
+              onClick={toggleSound}
+              className="hidden md:flex w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 transition-colors items-center justify-center shrink-0"
+              title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
+            >
+              {isMuted ? <VolumeX className="w-4 h-4 text-slate-500" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
+            </button>
+
+            {/* Mobile Header Menu Button (keeps top bar clutter-free & zero overflow on all Android widths) */}
+            <button
+              onClick={() => {
+                sound.playHeartPop();
+                setShowMobileHeaderMenu((prev) => !prev);
+              }}
+              className={`md:hidden w-9 h-9 rounded-xl border transition-colors flex items-center justify-center shrink-0 ${
+                showMobileHeaderMenu
+                  ? 'bg-violet-600/30 border-violet-500 text-white'
+                  : 'bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border-slate-800'
+              }`}
+              title="More Options"
+              aria-label="More Options"
+            >
+              {showMobileHeaderMenu ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
 
-        {/* Zone 3: Primary Utility Controls */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          {mainView === 'app' && (
-            <>
-              {/* Search Shortcut */}
-              <button
-                onClick={() => {
-                  sound.playHeartPop();
-                  setActiveTab('search');
-                }}
-                className={`p-2 rounded-lg border transition-colors ${
-                  activeTab === 'search'
-                    ? 'bg-violet-600/30 border-violet-500 text-white'
-                    : 'bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border-slate-800'
-                }`}
-                title="Search & Explore"
-              >
-                <Search className="w-4 h-4" />
-              </button>
-
-              {/* Live Broadcasts Shortcut */}
-              <button
-                onClick={() => {
-                  sound.playHeartPop();
-                  setViewingProfileUser(null);
-                  setViewingChannel(null);
-                  setActiveTab('live');
-                }}
-                className={`p-2 rounded-lg border transition-colors relative ${
-                  activeTab === 'live'
-                    ? 'bg-rose-600/30 border-rose-500 text-white'
-                    : 'bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-rose-400 border-slate-800'
-                }`}
-                title="Live Broadcasts"
-              >
-                <Radio className="w-4 h-4 text-rose-400" />
-                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-              </button>
-
-              {/* Notifications Bell */}
-              <button
-                onClick={() => {
-                  sound.playHeartPop();
-                  setShowNotificationsDrawer(true);
-                }}
-                className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 transition-colors relative"
-                title="Notifications"
-              >
-                <Bell className="w-4 h-4" />
-                {notifications.some((n) => !n.isRead) && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-                )}
-              </button>
-
-              {/* Creator Earnings & Monetization Hub Shortcut */}
-              <button
-                onClick={() => {
-                  sound.playSparkle();
-                  setShowMonetizationHub(true);
-                }}
-                className="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md hover:brightness-110 active:scale-95 transition-all border border-emerald-400/30"
-                title="Creator Monetization & Earning Hub (500 Followers)"
-              >
-                <DollarSign className="w-3.5 h-3.5 text-emerald-200" />
-                <span className="hidden sm:inline font-mono">₹{creatorWallet.availableBalanceINR.toLocaleString()}</span>
-              </button>
-
-              {/* Admin Moderation Panel Shortcut */}
-              <button
-                onClick={() => {
-                  sound.playHeartPop();
-                  setShowAdminPanel(true);
-                }}
-                className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-rose-400 border border-slate-800 transition-colors"
-                title="Admin Moderation Console"
-              >
-                <ShieldAlert className="w-4 h-4 text-rose-400" />
-              </button>
-
-              {/* Create + Shortcut */}
-              <button
-                onClick={() => {
-                  sound.playSparkle();
-                  setShowCreateActionSheet(true);
-                }}
-                className="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md hover:brightness-110 active:scale-95 transition-all"
-                title="Create Post, Reel, Live, Story"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Create</span>
-              </button>
-
+        {/* Mobile Dropdown Menu Drawer (All secondary top tools cleanly accessible in 1 tap) */}
+        {showMobileHeaderMenu && (
+          <>
+            <div
+              className="fixed inset-0 z-30 bg-black/40 md:hidden"
+              onClick={() => setShowMobileHeaderMenu(false)}
+            />
+            <div className="md:hidden absolute right-3 top-[calc(3.5rem+env(safe-area-inset-top,0px)+0.25rem)] z-50 w-64 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-2 space-y-1">
               <button
                 onClick={() => {
                   sound.playHeartPop();
                   setGlobalAuthMode('switch_accounts');
                   setShowGlobalAuthModal(true);
+                  setShowMobileHeaderMenu(false);
                 }}
-                className="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition-colors flex items-center gap-1.5"
-                title="Switch or Manage Accounts"
+                className="w-full px-3 py-2.5 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left transition-colors"
               >
                 <img
                   src={currentUser.avatar}
                   alt={currentUser.username}
-                  className="w-4 h-4 rounded-full object-cover ring-1 ring-violet-500/50"
+                  className="w-6 h-6 rounded-full object-cover ring-1 ring-violet-500/50 shrink-0"
                 />
-                <span className="text-xs font-semibold hidden lg:inline">@{currentUser.username}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-bold text-white truncate">@{currentUser.username}</div>
+                  <div className="text-[10px] text-slate-400">Switch or Manage Accounts</div>
+                </div>
               </button>
-            </>
-          )}
 
-          {mainView === 'app' && (
-            <button
-              onClick={() => setShowPhoneFrame(!showPhoneFrame)}
-              className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium hidden md:flex items-center gap-1.5 transition-colors"
-              title="Toggle iPhone Shell vs Responsive"
-            >
-              <Smartphone className="w-3.5 h-3.5 text-violet-400" />
-              <span>{showPhoneFrame ? 'Full Width' : 'Phone Shell'}</span>
-            </button>
-          )}
+              <div className="h-px bg-slate-800 my-1" />
 
-          <button
-            onClick={() => {
-              sound.playHeartPop();
-              setShowSecurityDrawer(true);
-            }}
-            className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-emerald-400 border border-slate-800 transition-colors relative"
-            title="Security & Content DRM Policies"
-          >
-            <Shield className="w-4 h-4 text-emerald-400" />
-            {flagSecureEnabled && (
-              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            )}
-          </button>
+              <button
+                onClick={() => {
+                  sound.playHeartPop();
+                  setMainView(mainView === 'app' ? 'studio' : 'app');
+                  setShowMobileHeaderMenu(false);
+                }}
+                className="w-full px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-medium text-slate-200 flex items-center gap-2.5 transition-colors"
+              >
+                <Layers className="w-4 h-4 text-violet-400 shrink-0" />
+                <span>{mainView === 'app' ? 'Architecture & Native Code' : 'Back to App Feed'}</span>
+              </button>
 
-          <button
-            onClick={toggleSound}
-            className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 transition-colors"
-            title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
-          >
-            {isMuted ? <VolumeX className="w-4 h-4 text-slate-500" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
-          </button>
-        </div>
+              <button
+                onClick={() => {
+                  sound.playHeartPop();
+                  setShowAdminPanel(true);
+                  setShowMobileHeaderMenu(false);
+                }}
+                className="w-full px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-medium text-slate-200 flex items-center gap-2.5 transition-colors"
+              >
+                <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
+                <span>Admin Moderation Console</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  sound.playHeartPop();
+                  setShowSecurityDrawer(true);
+                  setShowMobileHeaderMenu(false);
+                }}
+                className="w-full px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-medium text-slate-200 flex items-center justify-between transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Shield className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Security & DRM Shield</span>
+                </span>
+                <span className="text-[10px] font-mono text-emerald-400">
+                  {flagSecureEnabled ? 'ON' : 'OFF'}
+                </span>
+              </button>
+
+              <button
+                onClick={() => {
+                  toggleSound();
+                  setShowMobileHeaderMenu(false);
+                }}
+                className="w-full px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-medium text-slate-200 flex items-center justify-between transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  {isMuted ? (
+                    <VolumeX className="w-4 h-4 text-slate-400 shrink-0" />
+                  ) : (
+                    <Volume2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  )}
+                  <span>{isMuted ? 'Unmute Sound Effects' : 'Mute Sound Effects'}</span>
+                </span>
+                <span className="text-[10px] font-mono text-slate-400">
+                  {isMuted ? 'MUTED' : 'ON'}
+                </span>
+              </button>
+            </div>
+          </>
+        )}
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 flex flex-col items-center justify-start p-2 sm:p-4">
+      {/* Main Content Shell (Locked height; ONLY inner feed/content scrolls) */}
+      <main className="flex-1 min-h-0 w-full flex flex-col items-center justify-start md:p-3 overflow-hidden">
         {mainView === 'studio' ? (
           /* Architecture Deliverables Portal */
-          <ArchitectureStudio />
+          <div className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden overscroll-y-contain">
+            <ArchitectureStudio />
+          </div>
         ) : (
-          /* Mobile App Simulator View */
+          /* Instagram-Style Mobile Screen Shell (Edge-to-edge on mobile; optional Phone Frame on md+ desktop) */
           <div
-            className={`w-full transition-all duration-300 ${
+            className={`w-full flex-1 min-h-0 flex flex-col overflow-hidden bg-slate-950 transition-all duration-300 ${
               showPhoneFrame
-                ? 'max-w-[430px] my-3 border border-slate-800 rounded-[44px] shadow-2xl shadow-violet-950/20 bg-slate-950 overflow-hidden relative ring-8 ring-slate-900/60'
-                : 'max-w-2xl'
+                ? 'md:max-w-[430px] md:border md:border-slate-800 md:rounded-[40px] md:shadow-2xl md:shadow-violet-950/20 md:ring-8 md:ring-slate-900/60'
+                : 'max-w-2xl md:border-x md:border-slate-900'
             }`}
           >
-            {/* iPhone Dynamic Island & Status Bar (if phone frame enabled) */}
+            {/* Desktop Phone Shell Dynamic Island & Status Bar (hidden on actual mobile phones) */}
             {showPhoneFrame && (
-              <div className="pt-3 px-6 pb-2 flex items-center justify-between text-xs text-slate-400 select-none bg-slate-950 shrink-0">
+              <div className="hidden md:flex pt-3 px-6 pb-2 items-center justify-between text-xs text-slate-400 select-none bg-slate-950 shrink-0 border-b border-slate-900/40">
                 <span className="font-semibold text-white font-mono text-[11px]">19:38</span>
-                {/* Dynamic Island pill */}
                 <div className="w-24 h-5 bg-black rounded-full flex items-center justify-center gap-1.5 px-2 border border-slate-800">
                   <div className="w-2.5 h-2.5 rounded-full bg-slate-900 border border-slate-700" />
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -478,8 +634,11 @@ export default function App() {
               </div>
             )}
 
-            {/* App Screen Content depending on activeTab or viewingChannel */}
-            <div className="min-h-[660px] relative">
+            {/* Independently Scrollable App Content Area (Header & Bottom Nav stay 100% Fixed) */}
+            <div
+              ref={contentScrollRef}
+              className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden overscroll-y-contain relative"
+            >
               {viewingProfileUser ? (
                 /* Full Instagram-style User Profile View */
                 <UserProfileView
@@ -534,7 +693,7 @@ export default function App() {
                   watermarkOpacity={watermarkOpacity}
                 />
               ) : activeTab === 'reels' ? (
-                <div className="p-2 sm:p-3">
+                <div className="h-full min-h-[480px] p-2 sm:p-3 flex flex-col">
                   <ReelsEngine
                     watermarkEnabled={watermarkEnabled}
                     watermarkOpacity={watermarkOpacity}
@@ -544,17 +703,17 @@ export default function App() {
                 </div>
               ) : activeTab === 'live' ? (
                 /* DEDICATED LIVE BROADCASTS & STAGES HUB */
-                <div className="p-4 space-y-4 max-w-lg mx-auto pb-24 text-xs">
+                <div className="p-4 space-y-4 max-w-lg mx-auto pb-6 text-xs">
                   {/* Go Live Banner Card */}
                   <div className="p-5 rounded-3xl bg-gradient-to-br from-rose-950/80 via-pink-950/40 to-slate-900 border border-rose-500/30 shadow-xl space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-rose-500 animate-ping" />
-                        <span className="text-xs font-bold uppercase tracking-wider text-white">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-3 h-3 rounded-full bg-rose-500 animate-ping shrink-0" />
+                        <span className="text-xs font-bold uppercase tracking-wider text-white truncate">
                           Live Broadcasting Studio
                         </span>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold whitespace-nowrap shrink-0">
                         Ultra Low Latency
                       </span>
                     </div>
@@ -622,20 +781,20 @@ export default function App() {
                             </div>
                           </div>
 
-                          <div className="p-3 flex items-center justify-between">
-                            <div className="flex items-center gap-2.5">
+                          <div className="p-3 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
                               <img
                                 src={stream.user.avatar}
                                 alt={stream.user.username}
-                                className="w-8 h-8 rounded-full object-cover border border-rose-500/40"
+                                className="w-8 h-8 rounded-full object-cover border border-rose-500/40 shrink-0"
                               />
-                              <div>
-                                <h5 className="text-xs font-bold text-white line-clamp-1">{stream.title}</h5>
-                                <div className="text-[10px] text-slate-400">@{stream.user.username}</div>
+                              <div className="min-w-0">
+                                <h5 className="text-xs font-bold text-white truncate">{stream.title}</h5>
+                                <div className="text-[10px] text-slate-400 truncate">@{stream.user.username}</div>
                               </div>
                             </div>
 
-                            <button className="px-3 py-1 rounded-xl bg-violet-600/30 text-violet-300 hover:bg-violet-600 hover:text-white text-xs font-semibold transition-colors">
+                            <button className="px-3 py-1 rounded-xl bg-violet-600/30 text-violet-300 hover:bg-violet-600 hover:text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0">
                               Watch Live
                             </button>
                           </div>
@@ -658,7 +817,9 @@ export default function App() {
                   watermarkEnabled={watermarkEnabled}
                 />
               ) : activeTab === 'messages' ? (
-                <MessengerHub />
+                <div className="h-full min-h-0 flex flex-col">
+                  <MessengerHub />
+                </div>
               ) : activeTab === 'hub' ? (
                 <SuperAppHub />
               ) : (
@@ -685,105 +846,122 @@ export default function App() {
               )}
             </div>
 
-            {/* Fixed Bottom Mobile Navigation Bar (Home, Reels, Create (+), Live, Profile) */}
-            <nav className="sticky bottom-0 left-0 right-0 z-30 bg-slate-950/95 border-t border-slate-900/90 backdrop-blur-md px-3 py-1.5 flex items-center justify-around">
-              {/* 1. Home */}
-              <button
-                onClick={() => {
-                  sound.playHeartPop();
-                  setViewingProfileUser(null);
-                  setViewingChannel(null);
-                  setActiveTab('feed');
-                }}
-                className={`p-2 rounded-xl flex flex-col items-center gap-1 transition-all ${
-                  activeTab === 'feed' && !viewingChannel && !viewingProfileUser ? 'text-violet-400' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <Home className="w-5 h-5" />
-                <span className="text-[10px] font-semibold">Home</span>
-              </button>
+            {/* Fixed Bottom Mobile Navigation Bar (Home, Reels, Create (+), Messenger, Hub, Profile) */}
+            <nav className="shrink-0 w-full z-30 bg-slate-950/95 border-t border-slate-900/90 backdrop-blur-md pb-safe">
+              <div className="grid grid-cols-6 items-center h-14 px-1">
+                {/* 1. Home */}
+                <button
+                  onClick={() => {
+                    sound.playHeartPop();
+                    setViewingProfileUser(null);
+                    setViewingChannel(null);
+                    setActiveTab('feed');
+                  }}
+                  className={`min-h-[44px] px-0.5 py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 min-w-0 transition-colors ${
+                    activeTab === 'feed' && !viewingChannel && !viewingProfileUser
+                      ? 'text-violet-400'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Home className="w-5 h-5 shrink-0" />
+                  <span className="text-[10px] leading-none font-semibold truncate max-w-full">Home</span>
+                </button>
 
-              {/* 2. Reels */}
-              <button
-                onClick={() => {
-                  sound.playHeartPop();
-                  setViewingProfileUser(null);
-                  setViewingChannel(null);
-                  setActiveTab('reels');
-                }}
-                className={`p-2 rounded-xl flex flex-col items-center gap-1 transition-all ${
-                  activeTab === 'reels' && !viewingProfileUser ? 'text-fuchsia-400' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <Film className="w-5 h-5" />
-                <span className="text-[10px] font-semibold">Reels</span>
-              </button>
+                {/* 2. Reels */}
+                <button
+                  onClick={() => {
+                    sound.playHeartPop();
+                    setViewingProfileUser(null);
+                    setViewingChannel(null);
+                    setActiveTab('reels');
+                  }}
+                  className={`min-h-[44px] px-0.5 py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 min-w-0 transition-colors ${
+                    activeTab === 'reels' && !viewingProfileUser
+                      ? 'text-fuchsia-400'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Film className="w-5 h-5 shrink-0" />
+                  <span className="text-[10px] leading-none font-semibold truncate max-w-full">Reels</span>
+                </button>
 
-              {/* 3. Create (+) Central Floating Button */}
-              <button
-                onClick={() => {
-                  sound.playSparkle();
-                  setShowCreateActionSheet(true);
-                }}
-                className="w-12 h-12 -mt-4 rounded-full bg-gradient-to-tr from-violet-600 via-fuchsia-600 to-amber-500 text-white flex items-center justify-center shadow-lg shadow-violet-950/60 hover:scale-105 active:scale-95 transition-all"
-                title="Create Post, Reel, Story, Live"
-              >
-                <Plus className="w-6 h-6 stroke-[2.5]" />
-              </button>
+                {/* 3. Create (+) Centered Action Button */}
+                <div className="flex items-center justify-center">
+                  <button
+                    onClick={() => {
+                      sound.playSparkle();
+                      setShowCreateActionSheet(true);
+                    }}
+                    className="w-10 h-10 rounded-full bg-gradient-to-tr from-violet-600 via-fuchsia-600 to-amber-500 text-white flex items-center justify-center shadow-md shadow-violet-950/60 hover:scale-105 active:scale-95 transition-transform shrink-0"
+                    title="Create Post, Reel, Story, Live"
+                    aria-label="Create"
+                  >
+                    <Plus className="w-5 h-5 stroke-[2.5]" />
+                  </button>
+                </div>
 
-              {/* 4. Messenger */}
-              <button
-                onClick={() => {
-                  sound.playHeartPop();
-                  setViewingProfileUser(null);
-                  setViewingChannel(null);
-                  setActiveTab('messages');
-                }}
-                className={`p-2 rounded-xl flex flex-col items-center gap-1 transition-all relative ${
-                  activeTab === 'messages' && !viewingProfileUser ? 'text-violet-400' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <MessageSquare className="w-5 h-5" />
-                <span className="text-[10px] font-semibold">Messenger</span>
-                <span className="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-violet-500" />
-              </button>
+                {/* 4. Messenger */}
+                <button
+                  onClick={() => {
+                    sound.playHeartPop();
+                    setViewingProfileUser(null);
+                    setViewingChannel(null);
+                    setActiveTab('messages');
+                  }}
+                  className={`min-h-[44px] px-0.5 py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 min-w-0 relative transition-colors ${
+                    activeTab === 'messages' && !viewingProfileUser
+                      ? 'text-violet-400'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <div className="relative">
+                    <MessageSquare className="w-5 h-5 shrink-0" />
+                    <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-violet-500" />
+                  </div>
+                  <span className="text-[10px] leading-none font-semibold truncate max-w-full">Chat</span>
+                </button>
 
-              {/* 5. Super Hub */}
-              <button
-                onClick={() => {
-                  sound.playSparkle();
-                  setViewingProfileUser(null);
-                  setViewingChannel(null);
-                  setActiveTab('hub');
-                }}
-                className={`p-2 rounded-xl flex flex-col items-center gap-1 transition-all ${
-                  activeTab === 'hub' && !viewingProfileUser ? 'text-violet-400' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <Sparkles className="w-5 h-5" />
-                <span className="text-[10px] font-semibold">Hub</span>
-              </button>
+                {/* 5. Super Hub */}
+                <button
+                  onClick={() => {
+                    sound.playSparkle();
+                    setViewingProfileUser(null);
+                    setViewingChannel(null);
+                    setActiveTab('hub');
+                  }}
+                  className={`min-h-[44px] px-0.5 py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 min-w-0 transition-colors ${
+                    activeTab === 'hub' && !viewingProfileUser
+                      ? 'text-violet-400'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Sparkles className="w-5 h-5 shrink-0" />
+                  <span className="text-[10px] leading-none font-semibold truncate max-w-full">Hub</span>
+                </button>
 
-              {/* 6. Profile */}
-              <button
-                onClick={() => {
-                  sound.playHeartPop();
-                  setViewingProfileUser(null);
-                  setViewingChannel(null);
-                  setActiveTab('profile');
-                }}
-                className={`p-2 rounded-xl flex flex-col items-center gap-1 transition-all ${
-                  activeTab === 'profile' && !viewingProfileUser ? 'text-violet-400' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <UserIcon className="w-5 h-5" />
-                <span className="text-[10px] font-semibold">Profile</span>
-              </button>
+                {/* 6. Profile */}
+                <button
+                  onClick={() => {
+                    sound.playHeartPop();
+                    setViewingProfileUser(null);
+                    setViewingChannel(null);
+                    setActiveTab('profile');
+                  }}
+                  className={`min-h-[44px] px-0.5 py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 min-w-0 transition-colors ${
+                    activeTab === 'profile' && !viewingProfileUser
+                      ? 'text-violet-400'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <UserIcon className="w-5 h-5 shrink-0" />
+                  <span className="text-[10px] leading-none font-semibold truncate max-w-full">Profile</span>
+                </button>
+              </div>
             </nav>
 
-            {/* Bottom Home Indicator Bar (if phone frame enabled) */}
+            {/* Desktop Phone Shell Bottom Home Indicator (hidden on mobile phones) */}
             {showPhoneFrame && (
-              <div className="h-4 bg-slate-950 flex items-center justify-center shrink-0">
+              <div className="hidden md:flex h-4 bg-slate-950 items-center justify-center shrink-0">
                 <div className="w-32 h-1 bg-slate-700 rounded-full" />
               </div>
             )}

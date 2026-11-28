@@ -65,7 +65,7 @@ export const ChannelProfileView: React.FC<ChannelProfileViewProps> = ({
   };
 
   return (
-    <div className="min-h-full bg-slate-950 text-slate-100 flex flex-col pb-24">
+    <div className="min-h-full bg-slate-950 text-slate-100 flex flex-col pb-6">
       
       {/* Banner */}
       <div className="relative aspect-[3/1] w-full bg-slate-900 overflow-hidden border-b border-slate-800">
