@@ -227,7 +227,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
   // Filtered menu items for search bar
   const allMenuOptions = [
     { title: 'Account & Personal Info', desc: 'Username, Email, Phone, Deactivation', section: 'account', icon: UserIcon, cat: 'account' },
-    { title: 'Password & Security', desc: '2FA, Sessions, Trusted Devices, Recovery', section: 'security', icon: Lock, cat: 'security' },
+    { title: 'Password & Security', desc: '2FA, Screenshot Shield Simulator, Sessions, Recovery', section: 'security', icon: Lock, cat: 'security' },
     { title: 'Privacy & Permissions', desc: 'Private account, Comments, Tags, Mentions', section: 'privacy', icon: Eye, cat: 'privacy' },
     { title: 'Notifications', desc: 'Likes, Comments, Messages, Master Pause', section: 'notifications', icon: Bell, cat: 'notifications' },
     { title: 'Story & Reel Settings', desc: 'Archive, Auto-captions, Remix, Quality', section: 'stories_reels', icon: Film, cat: 'stories' },
@@ -607,6 +607,37 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                     settings.suspiciousLoginAlerts ? 'translate-x-5' : 'translate-x-0'
                   }`} />
                 </button>
+              </div>
+
+              {/* Screenshot & Screen Recording Simulator */}
+              <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+                <div>
+                  <span className="font-semibold text-white block">Screenshot Shield & DRM Simulator</span>
+                  <span className="text-[10px] text-slate-400">Test native FLAG_SECURE screenshot blocking and hardware shield alerts</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      window.dispatchEvent(new CustomEvent('vibespace:simulate-screenshot'));
+                    }}
+                    className="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>Simulate Screenshot Attempt</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      window.dispatchEvent(new CustomEvent('vibespace:open-security-shield-modal'));
+                    }}
+                    className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition-colors"
+                  >
+                    Shield Controls
+                  </button>
+                </div>
               </div>
 
               {/* Recovery Codes */}

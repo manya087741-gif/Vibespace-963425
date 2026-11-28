@@ -44,10 +44,18 @@ interface ThreatItem {
 
 interface SecurityProtectionDashboardProps {
   onClose: () => void;
+  flagSecureEnabled?: boolean;
+  screenRecordingActive?: boolean;
+  onToggleFlagSecure?: () => void;
+  onToggleScreenRecording?: () => void;
 }
 
 export const SecurityProtectionDashboard: React.FC<SecurityProtectionDashboardProps> = ({
   onClose,
+  flagSecureEnabled = true,
+  screenRecordingActive = false,
+  onToggleFlagSecure,
+  onToggleScreenRecording,
 }) => {
   const [tab, setTab] = useState<'overview' | 'devices' | 'phishing' | 'admin'>('overview');
   const [emergencyLockdown, setEmergencyLockdown] = useState(false);
@@ -257,6 +265,85 @@ export const SecurityProtectionDashboard: React.FC<SecurityProtectionDashboardPr
                     <span className="text-[10px] font-mono text-slate-500">{pk.createdAt}</span>
                   </div>
                 ))}
+              </div>
+
+              {/* Screenshot & Screen Recording Shield Simulator */}
+              <div className="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-3">
+                <div>
+                  <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <Lock className="w-4 h-4 text-rose-400" />
+                    <span>Screenshot & Screen Recording Shield</span>
+                  </h3>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Test native FLAG_SECURE blackout capture blocking & recording defense.
+                  </p>
+                </div>
+
+                {onToggleFlagSecure && (
+                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                    <div>
+                      <span className="text-xs font-semibold text-slate-200 block">Android FLAG_SECURE Mask</span>
+                      <span className="text-[10px] text-slate-400">Blacks out screenshots & app switcher preview</span>
+                    </div>
+                    <button
+                      onClick={() => {
+                        sound.playHeartPop();
+                        onToggleFlagSecure();
+                      }}
+                      className={`px-3 py-1 rounded-lg text-[11px] font-bold ${
+                        flagSecureEnabled
+                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                          : 'bg-slate-800 text-slate-400'
+                      }`}
+                    >
+                      {flagSecureEnabled ? 'Active' : 'Disabled'}
+                    </button>
+                  </div>
+                )}
+
+                {onToggleScreenRecording && (
+                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                    <div>
+                      <span className="text-xs font-semibold text-slate-200 block">Screen Recording Defense</span>
+                      <span className="text-[10px] text-slate-400">Masks private feeds during screen capture</span>
+                    </div>
+                    <button
+                      onClick={() => {
+                        sound.playHeartPop();
+                        onToggleScreenRecording();
+                      }}
+                      className={`px-3 py-1 rounded-lg text-[11px] font-bold ${
+                        screenRecordingActive
+                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                          : 'bg-slate-800 text-slate-400'
+                      }`}
+                    >
+                      {screenRecordingActive ? 'Simulating' : 'Idle'}
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      onClose();
+                      window.dispatchEvent(new CustomEvent('vibespace:simulate-screenshot'));
+                    }}
+                    className="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    <span>Simulate Screenshot Attempt</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      onClose();
+                      window.dispatchEvent(new CustomEvent('vibespace:open-security-shield-modal'));
+                    }}
+                    className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors"
+                  >
+                    DRM Details
+                  </button>
+                </div>
               </div>
             </>
           )}

@@ -53,7 +53,7 @@ export const AntiScreenshotShield: React.FC<AntiScreenshotShieldProps> = ({
     }, 5500);
   };
 
-  // Keyboard shortcut listener (Cmd+Shift+S or PrtScn)
+  // Keyboard shortcut listener (Cmd+Shift+S or PrtScn) & Settings custom event listeners
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 's') {
@@ -61,15 +61,29 @@ export const AntiScreenshotShield: React.FC<AntiScreenshotShieldProps> = ({
         triggerScreenshotSimulation();
       }
     };
+    const handleSimulateEvent = () => {
+      triggerScreenshotSimulation();
+    };
+    const handleOpenShieldModal = () => {
+      sound.playHeartPop();
+      setShowSecurityModal(true);
+    };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('vibespace:simulate-screenshot', handleSimulateEvent);
+    window.addEventListener('vibespace:open-security-shield-modal', handleOpenShieldModal);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('vibespace:simulate-screenshot', handleSimulateEvent);
+      window.removeEventListener('vibespace:open-security-shield-modal', handleOpenShieldModal);
+    };
   }, [flagSecureEnabled]);
 
   return (
     <>
       {/* Blackout Flash Screen (Simulating FLAG_SECURE black snapshot) */}
       {showBlackout && (
-        <div className="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-100">
+        <div className="fixed inset-0 z-[70] bg-black flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-100">
           <div className="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mb-4 text-rose-400">
             <Lock className="w-8 h-8" />
           </div>
@@ -87,7 +101,7 @@ export const AntiScreenshotShield: React.FC<AntiScreenshotShieldProps> = ({
 
       {/* Screen Recording Blocker Scrim (Active when recording detected) */}
       {screenRecordingActive && (
-        <div className="absolute inset-0 z-40 bg-slate-950/90 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center">
+        <div className="fixed inset-0 z-[60] bg-slate-950/90 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center">
           <div className="w-12 h-12 rounded-full bg-amber-500/20 border border-amber-500/30 flex items-center justify-center mb-3 text-amber-400">
             <VideoOff className="w-6 h-6" />
           </div>
@@ -108,7 +122,7 @@ export const AntiScreenshotShield: React.FC<AntiScreenshotShieldProps> = ({
 
       {/* Instant Creator Alert Banner Toast */}
       {creatorAlert && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-slate-900/95 border border-rose-500/40 shadow-2xl shadow-rose-950/50 rounded-xl p-3.5 backdrop-blur-md animate-in slide-in-from-top-4 duration-200">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[92%] max-w-md bg-slate-900/95 border border-rose-500/40 shadow-2xl shadow-rose-950/50 rounded-xl p-3.5 backdrop-blur-md animate-in slide-in-from-top-4 duration-200">
           <div className="flex items-start gap-3">
             <div className="p-2 bg-rose-500/20 text-rose-400 rounded-lg shrink-0 mt-0.5">
               <ShieldAlert className="w-5 h-5" />
@@ -146,7 +160,7 @@ export const AntiScreenshotShield: React.FC<AntiScreenshotShieldProps> = ({
 
       {/* Security Status Modal */}
       {showSecurityModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
             <button
               onClick={() => setShowSecurityModal(false)}
@@ -236,18 +250,6 @@ export const AntiScreenshotShield: React.FC<AntiScreenshotShieldProps> = ({
           </div>
         </div>
       )}
-
-      {/* Floating Quick Simulator Trigger for the User */}
-      <div className="fixed bottom-20 right-4 z-30 flex flex-col items-end gap-2">
-        <button
-          onClick={() => triggerScreenshotSimulation()}
-          title="Simulate Native Screenshot Attempt (Cmd+Shift+S)"
-          className="flex items-center gap-2 px-3 py-2 bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-semibold rounded-full shadow-lg shadow-rose-950/50 backdrop-blur-md border border-rose-400/30 transition-transform active:scale-95 group"
-        >
-          <ShieldAlert className="w-4 h-4 text-rose-200 group-hover:rotate-12 transition-transform" />
-          <span>Simulate Screenshot Attempt</span>
-        </button>
-      </div>
     </>
   );
 };

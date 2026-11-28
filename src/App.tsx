@@ -971,7 +971,13 @@ export default function App() {
 
       {/* Security & Privacy Settings Drawer Modal */}
       {showSecurityDrawer && (
-        <SecurityProtectionDashboard onClose={() => setShowSecurityDrawer(false)} />
+        <SecurityProtectionDashboard
+          onClose={() => setShowSecurityDrawer(false)}
+          flagSecureEnabled={flagSecureEnabled}
+          screenRecordingActive={screenRecordingActive}
+          onToggleFlagSecure={() => setFlagSecureEnabled((prev) => !prev)}
+          onToggleScreenRecording={() => setScreenRecordingActive((prev) => !prev)}
+        />
       )}
 
       {/* Instagram Story Creator & Studio Modal */}
